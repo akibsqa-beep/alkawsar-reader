@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="brand_primary">#0F766E</color>
+    <color name="brand_primary_dark">#0D5C56</color>
+    <color name="brand_accent">#14B8A6</color>
+    <color name="surface_bg">#FAFCFB</color>
+    <color name="bar_bg">#F2F7F6</color>
+    <color name="bar_divider">#DCE6E4</color>
+    <color name="icon_tint">#1E3A38</color>
+    <color name="text_primary">#142422</color>
+    <color name="text_secondary">#526B68</color>
+    <color name="white">#FFFFFF</color>
+</resources>
