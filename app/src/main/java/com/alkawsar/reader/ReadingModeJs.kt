@@ -8,9 +8,9 @@ object ReadingModeJs {
 
     fun enableScript(theme: String, sansFont: Boolean): String {
         val (bg, text, heading, link) = when (theme) {
-            THEME_SEPIA -> Quad("#F4ECD8", "#3B2F2F", "#4A3728", "#7C4D1E")
-            THEME_DARK -> Quad("#121716", "#E2ECEA", "#99F6E4", "#5EEAD4")
-            else -> Quad("#FAF9F6", "#1A1F1E", "#0F4C46", "#0F766E")
+            THEME_SEPIA -> Quad("#F4ECD8", "#3B2F2F", "#7C3A16", "#8B4513")
+            THEME_DARK -> Quad("#121716", "#D8E2E0", "#5EEAD4", "#5EEAD4")
+            else -> Quad("#FAF9F6", "#2A3331", "#0B5D56", "#0B5D56")
         }
 
         val fontFamily = if (sansFont) {
@@ -99,18 +99,34 @@ object ReadingModeJs {
                     }
                     body.alkawsar-reading h1,
                     body.alkawsar-reading h2,
-                    body.alkawsar-reading h3 {
+                    body.alkawsar-reading h3,
+                    body.alkawsar-reading h4,
+                    body.alkawsar-reading h1 a,
+                    body.alkawsar-reading h2 a,
+                    body.alkawsar-reading h3 a,
+                    body.alkawsar-reading h4 a,
+                    body.alkawsar-reading .title,
+                    body.alkawsar-reading .title a,
+                    body.alkawsar-reading .post-title,
+                    body.alkawsar-reading .post-title a,
+                    body.alkawsar-reading .entry-title,
+                    body.alkawsar-reading .entry-title a,
+                    body.alkawsar-reading .article-title,
+                    body.alkawsar-reading .article-title a {
                         font-family: $fontFamily !important;
                         color: $heading !important;
+                        font-weight: 700 !important;
                         line-height: 1.4 !important;
                     }
                     body.alkawsar-reading img {
                         max-width: 100% !important;
                         height: auto !important;
-                        border-radius: 6px !important;
+                        border-radius: 8px !important;
+                        display: block !important;
                     }
                     body.alkawsar-reading a {
                         color: $link !important;
+                        text-decoration: none !important;
                     }
                 `;
                 document.head.appendChild(style);

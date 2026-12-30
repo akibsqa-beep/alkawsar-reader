@@ -98,14 +98,6 @@ class MainActivity : AppCompatActivity() {
         binding.btnFullscreen.setOnClickListener {
             setFullscreen(true)
         }
-
-        binding.btnRecentIssues.setOnClickListener {
-            currentTab()?.webView?.loadUrl(HOME_URL)
-        }
-
-        binding.btnAllIssues.setOnClickListener {
-            currentTab()?.webView?.loadUrl(ISSUES_URL)
-        }
     }
 
     private fun setupBackNavigation() {
@@ -171,7 +163,6 @@ class MainActivity : AppCompatActivity() {
                 }
                 if (currentTab() == tab) {
                     binding.progressBar.visibility = View.GONE
-                    updateIssuesBarVisibility(url)
                 }
             }
         }
@@ -208,7 +199,6 @@ class MainActivity : AppCompatActivity() {
         binding.webViewContainer.addView(tabs[index].webView)
         updateTabCount()
         updateReadingModeTint()
-        updateIssuesBarVisibility(tabs[index].url)
     }
 
     private fun closeTab(index: Int) {
@@ -234,16 +224,6 @@ class MainActivity : AppCompatActivity() {
 
     private fun updateTabCount() {
         binding.tvTabCount.text = tabs.size.toString()
-    }
-
-    private fun updateIssuesBarVisibility(url: String) {
-        if (isFullscreen) {
-            binding.issuesBar.visibility = View.GONE
-            return
-        }
-        val clean = url.trimEnd('/')
-        val isHome = clean == HOME_URL.trimEnd('/') || clean == "https://alkawsar.com/bn"
-        binding.issuesBar.visibility = if (isHome) View.VISIBLE else View.GONE
     }
 
     private fun applyReadingMode(tab: BrowserTab) {
@@ -322,7 +302,6 @@ class MainActivity : AppCompatActivity() {
         isFullscreen = enable
         val controller = WindowCompat.getInsetsController(window, window.decorView)
         if (enable) {
-            binding.issuesBar.visibility = View.GONE
             binding.bottomBar.visibility = View.GONE
             binding.bottomDivider.visibility = View.GONE
             controller.systemBarsBehavior =
@@ -331,7 +310,6 @@ class MainActivity : AppCompatActivity() {
         } else {
             binding.bottomBar.visibility = View.VISIBLE
             binding.bottomDivider.visibility = View.VISIBLE
-            currentTab()?.let { updateIssuesBarVisibility(it.url) }
             controller.show(WindowInsetsCompat.Type.systemBars())
         }
     }
