@@ -1,0 +1,11 @@
+services:
+  - type: web
+    name: alkawsar-reader-web
+    env: node
+    plan: free
+    rootDir: webapp
+    buildCommand: npm install && npm run build
+    startCommand: npm start
+    envVars:
+      - key: NODE_ENV
+        value: production
