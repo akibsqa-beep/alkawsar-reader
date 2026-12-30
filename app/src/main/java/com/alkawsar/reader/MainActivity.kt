@@ -4,10 +4,13 @@ import android.annotation.SuppressLint
 import android.graphics.Color
 import android.graphics.Typeface
 import android.os.Bundle
+import android.os.Handler
+import android.os.Looper
 import android.view.Gravity
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.view.WindowManager
 import android.webkit.WebSettings
 import android.webkit.WebView
 import android.widget.EditText
@@ -55,6 +58,10 @@ class MainActivity : AppCompatActivity() {
     private val backStack = ArrayDeque<NavEntry>()
     private var hindRegular: Typeface? = null
     private var hindBold: Typeface? = null
+    private val screenAwakeHandler = Handler(Looper.getMainLooper())
+    private val clearKeepAwakeRunnable = Runnable {
+        window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+    }
 
     enum class Screen { HOME, ISSUES, READER }
 
@@ -202,7 +209,19 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
+    private fun keepScreenAwakeForReading() {
+        screenAwakeHandler.removeCallbacks(clearKeepAwakeRunnable)
+        window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+        screenAwakeHandler.postDelayed(clearKeepAwakeRunnable, TEN_MINUTES_MS)
+    }
+
+    private fun releaseKeepScreenAwake() {
+        screenAwakeHandler.removeCallbacks(clearKeepAwakeRunnable)
+        window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+    }
+
     private fun showHome(pushBack: Boolean = true) {
+        releaseKeepScreenAwake()
         if (pushBack && (backStack.isEmpty() || backStack.last() !is NavEntry.Home)) {
             backStack.clear()
             backStack.addLast(NavEntry.Home)
@@ -345,6 +364,7 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun showAllIssues(pushBack: Boolean = true) {
+        releaseKeepScreenAwake()
         if (pushBack && (backStack.isEmpty() || backStack.last() !is NavEntry.Issues)) {
             backStack.addLast(NavEntry.Issues)
         }
@@ -388,6 +408,7 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun openIssue(issue: IssueItem, pushBack: Boolean = true) {
+        releaseKeepScreenAwake()
         if (pushBack) {
             val last = backStack.lastOrNull()
             if (last !is NavEntry.IssueDetail || last.issue.url != issue.url) {
@@ -504,9 +525,11 @@ class MainActivity : AppCompatActivity() {
         webView.loadDataWithBaseURL(AlkawsarApi.BASE_ORIGIN, html, "text/html", "UTF-8", null)
         binding.contentContainer.removeAllViews()
         binding.contentContainer.addView(webView)
+        keepScreenAwakeForReading()
     }
 
     override fun onDestroy() {
+        releaseKeepScreenAwake()
         articleWebView?.destroy()
         articleWebView = null
         super.onDestroy()
@@ -771,5 +794,6 @@ class MainActivity : AppCompatActivity() {
         private const val PREFS_NAME = "alkawsar_reader_prefs"
         private const val KEY_THEME = "reader_theme"
         private const val KEY_SANS = "sans_font_enabled"
+        private const val TEN_MINUTES_MS = 10 * 60 * 1000L
     }
 }
