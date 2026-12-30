@@ -1,13 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="brand_primary">#0F766E</color>
-    <color name="brand_primary_dark">#0D5C56</color>
-    <color name="brand_accent">#14B8A6</color>
-    <color name="surface_bg">#FAFCFB</color>
-    <color name="bar_bg">#F2F7F6</color>
-    <color name="bar_divider">#DCE6E4</color>
-    <color name="icon_tint">#1E3A38</color>
-    <color name="text_primary">#142422</color>
-    <color name="text_secondary">#526B68</color>
+    <color name="brand_primary">#0B4D3E</color>
+    <color name="brand_primary_dark">#083A2E</color>
+    <color name="brand_accent">#42AD8F</color>
+    <color name="surface_bg">#F7F5F0</color>
+    <color name="bar_bg">#F0EDE6</color>
+    <color name="bar_divider">#E2DDD3</color>
+    <color name="icon_tint">#1B1F1E</color>
+    <color name="text_primary">#1B1F1E</color>
+    <color name="text_secondary">#58615D</color>
     <color name="white">#FFFFFF</color>
 </resources>

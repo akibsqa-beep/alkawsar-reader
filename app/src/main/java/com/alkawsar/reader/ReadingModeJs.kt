@@ -7,35 +7,49 @@ object ReadingModeJs {
     const val THEME_DARK = "dark"
 
     fun enableScript(theme: String, sansFont: Boolean): String {
-        val (bg, text, heading, link) = when (theme) {
-            THEME_SEPIA -> Quad("#F4ECD8", "#3B2F2F", "#7C3A16", "#8B4513")
-            THEME_DARK -> Quad("#121716", "#D8E2E0", "#5EEAD4", "#5EEAD4")
-            else -> Quad("#FAF9F6", "#2A3331", "#0B5D56", "#0B5D56")
+        val (bg, surface, hairline, text, muted, accent) = when (theme) {
+            THEME_SEPIA -> Palette(
+                bg = "#F2E8D5",
+                surface = "#F7EFE0",
+                hairline = "#DACBB0",
+                text = "#2C2216",
+                muted = "#665540",
+                accent = "#0E5846"
+            )
+            THEME_DARK -> Palette(
+                bg = "#101413",
+                surface = "#171C1B",
+                hairline = "#28322F",
+                text = "#E8ECEA",
+                muted = "#9AA7A2",
+                accent = "#42AD8F"
+            )
+            else -> Palette(
+                bg = "#F7F5F0",
+                surface = "#FFFFFF",
+                hairline = "#E2DDD3",
+                text = "#1B1F1E",
+                muted = "#58615D",
+                accent = "#0B4D3E"
+            )
         }
 
         val fontFamily = if (sansFont) {
-            "'Hind Siliguri', system-ui, -apple-system, Roboto, sans-serif"
+            "'Hind Siliguri', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif"
         } else {
-            "Georgia, 'Noto Serif Bengali', serif"
-        }
-
-        val fontLinkTag = if (sansFont) {
-            """
-            if (!document.getElementById('alkawsar-hind-siliguri')) {
-                var link = document.createElement('link');
-                link.id = 'alkawsar-hind-siliguri';
-                link.rel = 'stylesheet';
-                link.href = 'https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&display=swap';
-                document.head.appendChild(link);
-            }
-            """.trimIndent()
-        } else {
-            ""
+            "'Noto Serif Bengali', Georgia, Cambria, 'Times New Roman', serif"
         }
 
         return """
             (function() {
-                $fontLinkTag
+                if (!document.getElementById('alkawsar-google-fonts')) {
+                    var link = document.createElement('link');
+                    link.id = 'alkawsar-google-fonts';
+                    link.rel = 'stylesheet';
+                    link.href = 'https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Noto+Serif+Bengali:wght@400;500;600;700&display=swap';
+                    document.head.appendChild(link);
+                }
+
                 var existing = document.getElementById('alkawsar-reading-style');
                 if (existing) existing.remove();
 
@@ -49,9 +63,9 @@ object ReadingModeJs {
                     body.alkawsar-reading {
                         max-width: 720px !important;
                         margin: 0 auto !important;
-                        padding: 20px 18px 64px 18px !important;
-                        line-height: 1.9 !important;
-                        font-size: 19px !important;
+                        padding: 18px 16px 64px 16px !important;
+                        line-height: 1.85 !important;
+                        font-size: 18px !important;
                         font-family: $fontFamily !important;
                     }
                     body.alkawsar-reading header,
@@ -91,11 +105,17 @@ object ReadingModeJs {
                         font-family: $fontFamily !important;
                         color: $text !important;
                     }
+                    body.alkawsar-reading small,
+                    body.alkawsar-reading .meta,
+                    body.alkawsar-reading .date,
+                    body.alkawsar-reading .author {
+                        color: $muted !important;
+                    }
                     body.alkawsar-reading p,
                     body.alkawsar-reading li {
-                        font-size: 19px !important;
-                        line-height: 1.95 !important;
-                        margin-bottom: 1.05em !important;
+                        font-size: 18px !important;
+                        line-height: 1.9 !important;
+                        margin-bottom: 1em !important;
                     }
                     body.alkawsar-reading h1,
                     body.alkawsar-reading h2,
@@ -114,7 +134,7 @@ object ReadingModeJs {
                     body.alkawsar-reading .article-title,
                     body.alkawsar-reading .article-title a {
                         font-family: $fontFamily !important;
-                        color: $heading !important;
+                        color: $accent !important;
                         font-weight: 700 !important;
                         line-height: 1.4 !important;
                     }
@@ -122,10 +142,12 @@ object ReadingModeJs {
                         max-width: 100% !important;
                         height: auto !important;
                         border-radius: 8px !important;
+                        border: 1px solid $hairline !important;
                         display: block !important;
+                        background: $surface !important;
                     }
                     body.alkawsar-reading a {
-                        color: $link !important;
+                        color: $accent !important;
                         text-decoration: none !important;
                     }
                 `;
@@ -145,5 +167,12 @@ object ReadingModeJs {
         })();
     """
 
-    private data class Quad(val bg: String, val text: String, val heading: String, val link: String)
+    private data class Palette(
+        val bg: String,
+        val surface: String,
+        val hairline: String,
+        val text: String,
+        val muted: String,
+        val accent: String
+    )
 }
