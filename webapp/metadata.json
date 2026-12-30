@@ -1,0 +1,6 @@
+{
+  "name": "Al-Kawsar Reader",
+  "description": "An Android-ready reader app for Monthly Al-Kawsar (alkawsar.com/bn) with multi-tab browsing, distraction-free reading mode, and named bookmarks.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
