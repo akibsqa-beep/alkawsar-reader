@@ -41,7 +41,7 @@ class MainActivity : AppCompatActivity() {
     private lateinit var binding: ActivityMainBinding
     private lateinit var bookmarkStore: BookmarkStore
 
-    private var currentTheme = ArticleHtmlBuilder.THEME_PAPER
+    private var currentTheme = ArticleHtmlBuilder.THEME_SEPIA
     private var sansFontEnabled = true
     private var isFullscreen = false
 
@@ -73,8 +73,8 @@ class MainActivity : AppCompatActivity() {
         hindRegular = ResourcesCompat.getFont(this, R.font.hind_siliguri_regular)
         hindBold = ResourcesCompat.getFont(this, R.font.hind_siliguri_bold)
         val prefs = getSharedPreferences(PREFS_NAME, MODE_PRIVATE)
-        currentTheme = prefs.getString(KEY_THEME, ArticleHtmlBuilder.THEME_PAPER)
-            ?: ArticleHtmlBuilder.THEME_PAPER
+        currentTheme = prefs.getString(KEY_THEME, ArticleHtmlBuilder.THEME_SEPIA)
+            ?: ArticleHtmlBuilder.THEME_SEPIA
         sansFontEnabled = prefs.getBoolean(KEY_SANS, true)
 
         // Start with Home tab
@@ -418,10 +418,12 @@ class MainActivity : AppCompatActivity() {
                             val tvTitle = holder.itemView.findViewById<TextView>(R.id.tvArticleTitle)
                             val tvExcerpt = holder.itemView.findViewById<TextView>(R.id.tvArticleExcerpt)
                             tvTitle.text = art.title
+                            tvTitle.typeface = hindBold ?: Typeface.DEFAULT_BOLD
                             tvTitle.setTextColor(c.accent)
                             if (!art.excerpt.isNullOrBlank()) {
                                 tvExcerpt.visibility = View.VISIBLE
                                 tvExcerpt.text = art.excerpt
+                                tvExcerpt.typeface = hindRegular
                                 tvExcerpt.setTextColor(c.muted)
                             }
                             holder.itemView.setOnClickListener { openArticle(art.url, art.title) }
