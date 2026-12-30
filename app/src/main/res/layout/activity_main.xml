@@ -27,6 +27,41 @@
             android:layout_height="0dp"
             android:layout_weight="1" />
 
+        <!-- Minimal Recent Issues bar shown on Home -->
+        <LinearLayout
+            android:id="@+id/issuesBar"
+            android:layout_width="match_parent"
+            android:layout_height="40dp"
+            android:background="@color/surface_bg"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingHorizontal="14dp">
+
+            <TextView
+                android:id="@+id/btnRecentIssues"
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_weight="1"
+                android:background="?attr/selectableItemBackground"
+                android:gravity="center_vertical"
+                android:text="@string/recent_issues"
+                android:textColor="@color/text_primary"
+                android:textSize="13sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/btnAllIssues"
+                android:layout_width="wrap_content"
+                android:layout_height="match_parent"
+                android:background="?attr/selectableItemBackground"
+                android:gravity="center"
+                android:paddingHorizontal="8dp"
+                android:text="@string/all_issues"
+                android:textColor="@color/brand_primary"
+                android:textSize="13sp"
+                android:textStyle="bold" />
+        </LinearLayout>
+
         <View
             android:id="@+id/bottomDivider"
             android:layout_width="match_parent"

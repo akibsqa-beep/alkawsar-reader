@@ -2,19 +2,40 @@ package com.alkawsar.reader
 
 object ReadingModeJs {
 
-    fun enableScript(sepia: Boolean, sansFont: Boolean): String {
-        val bg = if (sepia) "#F4ECD8" else "#FAF9F6"
-        val text = if (sepia) "#3B2F2F" else "#1A1F1E"
-        val heading = if (sepia) "#4A3728" else "#0F4C46"
-        val link = if (sepia) "#7C4D1E" else "#0F766E"
-        val font = if (sansFont) {
-            "system-ui, -apple-system, 'Noto Sans Bengali', Roboto, sans-serif"
+    const val THEME_LIGHT = "light"
+    const val THEME_SEPIA = "sepia"
+    const val THEME_DARK = "dark"
+
+    fun enableScript(theme: String, sansFont: Boolean): String {
+        val (bg, text, heading, link) = when (theme) {
+            THEME_SEPIA -> Quad("#F4ECD8", "#3B2F2F", "#4A3728", "#7C4D1E")
+            THEME_DARK -> Quad("#121716", "#E2ECEA", "#99F6E4", "#5EEAD4")
+            else -> Quad("#FAF9F6", "#1A1F1E", "#0F4C46", "#0F766E")
+        }
+
+        val fontFamily = if (sansFont) {
+            "'Hind Siliguri', system-ui, -apple-system, Roboto, sans-serif"
         } else {
             "Georgia, 'Noto Serif Bengali', serif"
         }
 
+        val fontLinkTag = if (sansFont) {
+            """
+            if (!document.getElementById('alkawsar-hind-siliguri')) {
+                var link = document.createElement('link');
+                link.id = 'alkawsar-hind-siliguri';
+                link.rel = 'stylesheet';
+                link.href = 'https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&display=swap';
+                document.head.appendChild(link);
+            }
+            """.trimIndent()
+        } else {
+            ""
+        }
+
         return """
             (function() {
+                $fontLinkTag
                 var existing = document.getElementById('alkawsar-reading-style');
                 if (existing) existing.remove();
 
@@ -31,7 +52,7 @@ object ReadingModeJs {
                         padding: 20px 18px 64px 18px !important;
                         line-height: 1.9 !important;
                         font-size: 19px !important;
-                        font-family: $font !important;
+                        font-family: $fontFamily !important;
                     }
                     body.alkawsar-reading header,
                     body.alkawsar-reading nav,
@@ -67,7 +88,7 @@ object ReadingModeJs {
                     body.alkawsar-reading li,
                     body.alkawsar-reading div,
                     body.alkawsar-reading span {
-                        font-family: $font !important;
+                        font-family: $fontFamily !important;
                         color: $text !important;
                     }
                     body.alkawsar-reading p,
@@ -79,7 +100,7 @@ object ReadingModeJs {
                     body.alkawsar-reading h1,
                     body.alkawsar-reading h2,
                     body.alkawsar-reading h3 {
-                        font-family: $font !important;
+                        font-family: $fontFamily !important;
                         color: $heading !important;
                         line-height: 1.4 !important;
                     }
@@ -107,4 +128,6 @@ object ReadingModeJs {
             return 'disabled';
         })();
     """
+
+    private data class Quad(val bg: String, val text: String, val heading: String, val link: String)
 }

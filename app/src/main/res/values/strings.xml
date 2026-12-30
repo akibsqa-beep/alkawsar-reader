@@ -13,8 +13,12 @@
     <string name="fullscreen">Full screen</string>
     <string name="exit_fullscreen">Exit full screen</string>
     <string name="reader_style">Style</string>
+    <string name="theme_light">Light</string>
     <string name="sepia_mode">Sepia</string>
-    <string name="sans_font">Sans font</string>
+    <string name="theme_dark">Dark</string>
+    <string name="sans_font">Hind Siliguri (Sans)</string>
+    <string name="recent_issues">Recent issues</string>
+    <string name="all_issues">All issues</string>
     <string name="no_bookmarks">No bookmarks yet</string>
     <string name="bookmark_saved">Bookmark saved</string>
 </resources>

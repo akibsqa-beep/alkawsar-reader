@@ -37,14 +37,14 @@ class MainActivity : AppCompatActivity() {
     private val tabs = mutableListOf<BrowserTab>()
     private var currentTabIndex = -1
     private var isFullscreen = false
-    private var sepiaEnabled = false
-    private var sansFontEnabled = false
+    private var readerTheme = ReadingModeJs.THEME_LIGHT
+    private var sansFontEnabled = true
 
     data class BrowserTab(
         val webView: WebView,
         var title: String = "Alkawsar",
         var url: String = HOME_URL,
-        var readingMode: Boolean = false
+        var readingMode: Boolean = true
     )
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -55,8 +55,8 @@ class MainActivity : AppCompatActivity() {
         bookmarkStore = BookmarkStore(this)
 
         val prefs = getSharedPreferences(PREFS_READER, MODE_PRIVATE)
-        sepiaEnabled = prefs.getBoolean(KEY_SEPIA, false)
-        sansFontEnabled = prefs.getBoolean(KEY_SANS, false)
+        readerTheme = prefs.getString(KEY_THEME, ReadingModeJs.THEME_LIGHT) ?: ReadingModeJs.THEME_LIGHT
+        sansFontEnabled = prefs.getBoolean(KEY_SANS, true)
 
         setupToolbar()
         setupBackNavigation()
@@ -97,6 +97,14 @@ class MainActivity : AppCompatActivity() {
 
         binding.btnFullscreen.setOnClickListener {
             setFullscreen(true)
+        }
+
+        binding.btnRecentIssues.setOnClickListener {
+            currentTab()?.webView?.loadUrl(HOME_URL)
+        }
+
+        binding.btnAllIssues.setOnClickListener {
+            currentTab()?.webView?.loadUrl(ISSUES_URL)
         }
     }
 
@@ -163,6 +171,7 @@ class MainActivity : AppCompatActivity() {
                 }
                 if (currentTab() == tab) {
                     binding.progressBar.visibility = View.GONE
+                    updateIssuesBarVisibility(url)
                 }
             }
         }
@@ -199,6 +208,7 @@ class MainActivity : AppCompatActivity() {
         binding.webViewContainer.addView(tabs[index].webView)
         updateTabCount()
         updateReadingModeTint()
+        updateIssuesBarVisibility(tabs[index].url)
     }
 
     private fun closeTab(index: Int) {
@@ -226,9 +236,19 @@ class MainActivity : AppCompatActivity() {
         binding.tvTabCount.text = tabs.size.toString()
     }
 
+    private fun updateIssuesBarVisibility(url: String) {
+        if (isFullscreen) {
+            binding.issuesBar.visibility = View.GONE
+            return
+        }
+        val clean = url.trimEnd('/')
+        val isHome = clean == HOME_URL.trimEnd('/') || clean == "https://alkawsar.com/bn"
+        binding.issuesBar.visibility = if (isHome) View.VISIBLE else View.GONE
+    }
+
     private fun applyReadingMode(tab: BrowserTab) {
         val script = if (tab.readingMode) {
-            ReadingModeJs.enableScript(sepia = sepiaEnabled, sansFont = sansFontEnabled)
+            ReadingModeJs.enableScript(theme = readerTheme, sansFont = sansFontEnabled)
         } else {
             ReadingModeJs.DISABLE_SCRIPT
         }
@@ -236,23 +256,50 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun showStyleDialog() {
-        val items = arrayOf(
+        val labels = arrayOf(
+            getString(R.string.theme_light),
             getString(R.string.sepia_mode),
+            getString(R.string.theme_dark),
             getString(R.string.sans_font)
         )
-        val checked = booleanArrayOf(sepiaEnabled, sansFontEnabled)
+        val checked = booleanArrayOf(
+            readerTheme == ReadingModeJs.THEME_LIGHT,
+            readerTheme == ReadingModeJs.THEME_SEPIA,
+            readerTheme == ReadingModeJs.THEME_DARK,
+            sansFontEnabled
+        )
+
+        var selectedTheme = readerTheme
+        var selectedSans = sansFontEnabled
 
         MaterialAlertDialogBuilder(this)
             .setTitle(R.string.reader_style)
-            .setMultiChoiceItems(items, checked) { _, which, isChecked ->
+            .setMultiChoiceItems(labels, checked) { dialog, which, isChecked ->
+                val listView = (dialog as? androidx.appcompat.app.AlertDialog)?.listView
                 when (which) {
-                    0 -> sepiaEnabled = isChecked
-                    1 -> sansFontEnabled = isChecked
+                    0 -> if (isChecked) {
+                        selectedTheme = ReadingModeJs.THEME_LIGHT
+                        listView?.setItemChecked(1, false)
+                        listView?.setItemChecked(2, false)
+                    }
+                    1 -> if (isChecked) {
+                        selectedTheme = ReadingModeJs.THEME_SEPIA
+                        listView?.setItemChecked(0, false)
+                        listView?.setItemChecked(2, false)
+                    }
+                    2 -> if (isChecked) {
+                        selectedTheme = ReadingModeJs.THEME_DARK
+                        listView?.setItemChecked(0, false)
+                        listView?.setItemChecked(1, false)
+                    }
+                    3 -> selectedSans = isChecked
                 }
             }
             .setPositiveButton(R.string.save) { _, _ ->
+                readerTheme = selectedTheme
+                sansFontEnabled = selectedSans
                 getSharedPreferences(PREFS_READER, MODE_PRIVATE).edit()
-                    .putBoolean(KEY_SEPIA, sepiaEnabled)
+                    .putString(KEY_THEME, readerTheme)
                     .putBoolean(KEY_SANS, sansFontEnabled)
                     .apply()
                 currentTab()?.let { tab ->
@@ -275,6 +322,7 @@ class MainActivity : AppCompatActivity() {
         isFullscreen = enable
         val controller = WindowCompat.getInsetsController(window, window.decorView)
         if (enable) {
+            binding.issuesBar.visibility = View.GONE
             binding.bottomBar.visibility = View.GONE
             binding.bottomDivider.visibility = View.GONE
             controller.systemBarsBehavior =
@@ -283,6 +331,7 @@ class MainActivity : AppCompatActivity() {
         } else {
             binding.bottomBar.visibility = View.VISIBLE
             binding.bottomDivider.visibility = View.VISIBLE
+            currentTab()?.let { updateIssuesBarVisibility(it.url) }
             controller.show(WindowInsetsCompat.Type.systemBars())
         }
     }
@@ -507,8 +556,9 @@ class MainActivity : AppCompatActivity() {
 
     companion object {
         const val HOME_URL = "https://www.alkawsar.com/bn/"
+        const val ISSUES_URL = "https://www.alkawsar.com/bn/issues/"
         private const val PREFS_READER = "alkawsar_reader_prefs"
-        private const val KEY_SEPIA = "sepia_enabled"
+        private const val KEY_THEME = "reader_theme"
         private const val KEY_SANS = "sans_font_enabled"
     }
 }
