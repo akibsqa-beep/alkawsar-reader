@@ -12,6 +12,9 @@
     <string name="reading_mode">Reading mode</string>
     <string name="fullscreen">Full screen</string>
     <string name="exit_fullscreen">Exit full screen</string>
+    <string name="reader_style">Style</string>
+    <string name="sepia_mode">Sepia</string>
+    <string name="sans_font">Sans font</string>
     <string name="no_bookmarks">No bookmarks yet</string>
     <string name="bookmark_saved">Bookmark saved</string>
 </resources>

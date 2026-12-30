@@ -37,6 +37,8 @@ class MainActivity : AppCompatActivity() {
     private val tabs = mutableListOf<BrowserTab>()
     private var currentTabIndex = -1
     private var isFullscreen = false
+    private var sepiaEnabled = false
+    private var sansFontEnabled = false
 
     data class BrowserTab(
         val webView: WebView,
@@ -51,6 +53,10 @@ class MainActivity : AppCompatActivity() {
         setContentView(binding.root)
 
         bookmarkStore = BookmarkStore(this)
+
+        val prefs = getSharedPreferences(PREFS_READER, MODE_PRIVATE)
+        sepiaEnabled = prefs.getBoolean(KEY_SEPIA, false)
+        sansFontEnabled = prefs.getBoolean(KEY_SANS, false)
 
         setupToolbar()
         setupBackNavigation()
@@ -73,6 +79,10 @@ class MainActivity : AppCompatActivity() {
             updateReadingModeTint()
         }
 
+        binding.btnStyle.setOnClickListener {
+            showStyleDialog()
+        }
+
         binding.btnAddBookmark.setOnClickListener {
             showAddBookmarkDialog()
         }
@@ -87,10 +97,6 @@ class MainActivity : AppCompatActivity() {
 
         binding.btnFullscreen.setOnClickListener {
             setFullscreen(true)
-        }
-
-        binding.fabExitFullscreen.setOnClickListener {
-            setFullscreen(false)
         }
     }
 
@@ -221,8 +227,42 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun applyReadingMode(tab: BrowserTab) {
-        val script = if (tab.readingMode) ReadingModeJs.ENABLE_SCRIPT else ReadingModeJs.DISABLE_SCRIPT
+        val script = if (tab.readingMode) {
+            ReadingModeJs.enableScript(sepia = sepiaEnabled, sansFont = sansFontEnabled)
+        } else {
+            ReadingModeJs.DISABLE_SCRIPT
+        }
         tab.webView.evaluateJavascript(script, null)
+    }
+
+    private fun showStyleDialog() {
+        val items = arrayOf(
+            getString(R.string.sepia_mode),
+            getString(R.string.sans_font)
+        )
+        val checked = booleanArrayOf(sepiaEnabled, sansFontEnabled)
+
+        MaterialAlertDialogBuilder(this)
+            .setTitle(R.string.reader_style)
+            .setMultiChoiceItems(items, checked) { _, which, isChecked ->
+                when (which) {
+                    0 -> sepiaEnabled = isChecked
+                    1 -> sansFontEnabled = isChecked
+                }
+            }
+            .setPositiveButton(R.string.save) { _, _ ->
+                getSharedPreferences(PREFS_READER, MODE_PRIVATE).edit()
+                    .putBoolean(KEY_SEPIA, sepiaEnabled)
+                    .putBoolean(KEY_SANS, sansFontEnabled)
+                    .apply()
+                currentTab()?.let { tab ->
+                    tab.readingMode = true
+                    applyReadingMode(tab)
+                    updateReadingModeTint()
+                }
+            }
+            .setNegativeButton(R.string.cancel, null)
+            .show()
     }
 
     private fun updateReadingModeTint() {
@@ -237,14 +277,12 @@ class MainActivity : AppCompatActivity() {
         if (enable) {
             binding.bottomBar.visibility = View.GONE
             binding.bottomDivider.visibility = View.GONE
-            binding.fabExitFullscreen.visibility = View.VISIBLE
             controller.systemBarsBehavior =
                 WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
             controller.hide(WindowInsetsCompat.Type.systemBars())
         } else {
             binding.bottomBar.visibility = View.VISIBLE
             binding.bottomDivider.visibility = View.VISIBLE
-            binding.fabExitFullscreen.visibility = View.GONE
             controller.show(WindowInsetsCompat.Type.systemBars())
         }
     }
@@ -469,5 +507,8 @@ class MainActivity : AppCompatActivity() {
 
     companion object {
         const val HOME_URL = "https://www.alkawsar.com/bn/"
+        private const val PREFS_READER = "alkawsar_reader_prefs"
+        private const val KEY_SEPIA = "sepia_enabled"
+        private const val KEY_SANS = "sans_font_enabled"
     }
 }
