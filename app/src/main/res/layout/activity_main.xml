@@ -6,7 +6,7 @@
     android:background="@color/surface_bg"
     android:orientation="vertical">
 
-    <!-- Minimal Top Header with our Alkawsar icon -->
+    <!-- Minimal Top Header: Alkawsar icon + title only -->
     <LinearLayout
         android:id="@+id/topBar"
         android:layout_width="match_parent"
@@ -14,7 +14,7 @@
         android:background="@color/bar_bg"
         android:gravity="center_vertical"
         android:orientation="horizontal"
-        android:paddingHorizontal="12dp">
+        android:paddingHorizontal="14dp">
 
         <ImageView
             android:id="@+id/ivHeaderLogo"
@@ -35,36 +35,6 @@
             android:textColor="@color/brand_primary"
             android:textSize="17sp"
             android:textStyle="bold" />
-
-        <TextView
-            android:id="@+id/btnStyle"
-            android:layout_width="40dp"
-            android:layout_height="40dp"
-            android:background="?attr/selectableItemBackgroundBorderless"
-            android:clickable="true"
-            android:contentDescription="@string/reader_style"
-            android:focusable="true"
-            android:gravity="center"
-            android:text="Aa"
-            android:textColor="@color/icon_tint"
-            android:textSize="15sp"
-            android:textStyle="bold" />
-
-        <ImageButton
-            android:id="@+id/btnAddBookmark"
-            android:layout_width="40dp"
-            android:layout_height="40dp"
-            android:background="?attr/selectableItemBackgroundBorderless"
-            android:contentDescription="@string/add_bookmark"
-            android:src="@drawable/ic_bookmark_add" />
-
-        <ImageButton
-            android:id="@+id/btnFullscreen"
-            android:layout_width="40dp"
-            android:layout_height="40dp"
-            android:background="?attr/selectableItemBackgroundBorderless"
-            android:contentDescription="@string/fullscreen"
-            android:src="@drawable/ic_fullscreen" />
 
     </LinearLayout>
 
@@ -95,14 +65,15 @@
         android:layout_height="1dp"
         android:background="@color/bar_divider" />
 
-    <!-- Minimal Bottom Navigation Bar -->
+    <!-- Bottom Bar matching user's marked positions: Home | Issues | Aa | Bookmarks | [1] | Fullscreen -->
     <LinearLayout
         android:id="@+id/bottomBar"
         android:layout_width="match_parent"
-        android:layout_height="52dp"
+        android:layout_height="54dp"
         android:background="@color/bar_bg"
         android:gravity="center_vertical"
-        android:orientation="horizontal">
+        android:orientation="horizontal"
+        android:paddingHorizontal="4dp">
 
         <TextView
             android:id="@+id/navHome"
@@ -115,7 +86,7 @@
             android:gravity="center"
             android:text="Home"
             android:textColor="@color/brand_primary"
-            android:textSize="13sp"
+            android:textSize="12sp"
             android:textStyle="bold" />
 
         <TextView
@@ -129,22 +100,32 @@
             android:gravity="center"
             android:text="Issues"
             android:textColor="@color/text_secondary"
-            android:textSize="13sp"
+            android:textSize="12sp"
             android:textStyle="bold" />
 
         <TextView
-            android:id="@+id/navBookmarks"
+            android:id="@+id/btnStyle"
             android:layout_width="0dp"
             android:layout_height="match_parent"
             android:layout_weight="1"
             android:background="?attr/selectableItemBackgroundBorderless"
             android:clickable="true"
+            android:contentDescription="@string/reader_style"
             android:focusable="true"
             android:gravity="center"
-            android:text="Bookmarks"
-            android:textColor="@color/text_secondary"
-            android:textSize="13sp"
+            android:text="Aa"
+            android:textColor="@color/icon_tint"
+            android:textSize="16sp"
             android:textStyle="bold" />
+
+        <ImageButton
+            android:id="@+id/navBookmarks"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:contentDescription="@string/bookmarks"
+            android:src="@drawable/ic_bookmarks" />
 
         <FrameLayout
             android:id="@+id/navTabs"
@@ -153,6 +134,7 @@
             android:layout_weight="1"
             android:background="?attr/selectableItemBackgroundBorderless"
             android:clickable="true"
+            android:contentDescription="@string/tabs"
             android:focusable="true">
 
             <TextView
@@ -167,6 +149,15 @@
                 android:textSize="12sp"
                 android:textStyle="bold" />
         </FrameLayout>
+
+        <ImageButton
+            android:id="@+id/btnFullscreen"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:contentDescription="@string/fullscreen"
+            android:src="@drawable/ic_fullscreen" />
 
     </LinearLayout>
 

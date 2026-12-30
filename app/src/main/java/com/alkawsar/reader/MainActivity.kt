@@ -77,7 +77,6 @@ class MainActivity : AppCompatActivity() {
 
     private fun setupListeners() {
         binding.btnStyle.setOnClickListener { showStyleDialog() }
-        binding.btnAddBookmark.setOnClickListener { showAddBookmarkDialog() }
         binding.btnFullscreen.setOnClickListener { setFullscreen(true) }
 
         binding.navHome.setOnClickListener { showHome() }
@@ -152,7 +151,7 @@ class MainActivity : AppCompatActivity() {
         val c = themeColors()
         binding.navHome.setTextColor(if (currentScreen == Screen.HOME) c.accent else c.muted)
         binding.navIssues.setTextColor(if (currentScreen == Screen.ISSUES) c.accent else c.muted)
-        binding.navBookmarks.setTextColor(c.muted)
+        binding.navBookmarks.setColorFilter(c.muted)
     }
 
     private fun updateTabBadge() {
@@ -262,6 +261,12 @@ class MainActivity : AppCompatActivity() {
                 tvExcerpt.visibility = View.VISIBLE
                 tvExcerpt.text = item.excerpt
                 tvExcerpt.setTextColor(c.muted)
+            }
+            card.findViewById<ImageButton>(R.id.btnCardBookmark).setOnClickListener {
+                showAddBookmarkDialog(item.title, item.url)
+            }
+            card.findViewById<TextView>(R.id.btnCardNewTab).setOnClickListener {
+                openArticle(item.url, item.title, newTab = true)
             }
             card.setOnClickListener { openArticle(item.url, item.title) }
             container.addView(card)
@@ -493,11 +498,13 @@ class MainActivity : AppCompatActivity() {
             .show()
     }
 
-    private fun showAddBookmarkDialog() {
-        val tab = tabs.getOrNull(activeTabIndex) ?: return
+    private fun showAddBookmarkDialog(defaultTitle: String? = null, targetUrl: String? = null) {
+        val tab = tabs.getOrNull(activeTabIndex)
+        val url = targetUrl ?: tab?.url ?: return
+        val title = defaultTitle ?: tab?.title ?: "Alkawsar"
         val input = EditText(this).apply {
             hint = getString(R.string.bookmark_name_hint)
-            setText(tab.title.take(60))
+            setText(title.take(60))
             selectAll()
             setSingleLine()
             val pad = dp(16)
@@ -511,8 +518,8 @@ class MainActivity : AppCompatActivity() {
             .setTitle(R.string.add_bookmark)
             .setView(box)
             .setPositiveButton(R.string.save) { _, _ ->
-                val name = input.text.toString().trim().ifEmpty { tab.title }
-                bookmarkStore.add(name, tab.url)
+                val name = input.text.toString().trim().ifEmpty { title }
+                bookmarkStore.add(name, url)
                 Toast.makeText(this, R.string.bookmark_saved, Toast.LENGTH_SHORT).show()
             }
             .setNegativeButton(R.string.cancel, null)
