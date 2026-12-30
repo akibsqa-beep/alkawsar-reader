@@ -14,7 +14,7 @@ object ArticleHtmlBuilder {
         val hairline = if (isSepia) "#DACBB0" else "#E2DDD3"
 
         val fontFamily = if (sansFont) {
-            "'Hind Siliguri', system-ui, -apple-system, sans-serif"
+            "'HindSiliguriLocal', system-ui, -apple-system, sans-serif"
         } else {
             "'Noto Serif Bengali', Georgia, serif"
         }
@@ -29,17 +29,30 @@ object ArticleHtmlBuilder {
             <head>
                 <meta charset="utf-8" />
                 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-                <link rel="preconnect" href="https://fonts.googleapis.com" />
-                <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Noto+Serif+Bengali:wght@400;500;600;700&display=swap" />
                 <style>
+                    @font-face {
+                        font-family: 'HindSiliguriLocal';
+                        src: url('file:///android_asset/fonts/hind_siliguri_regular.ttf') format('truetype');
+                        font-weight: 400;
+                        font-style: normal;
+                    }
+                    @font-face {
+                        font-family: 'HindSiliguriLocal';
+                        src: url('file:///android_asset/fonts/hind_siliguri_bold.ttf') format('truetype');
+                        font-weight: 700;
+                        font-style: normal;
+                    }
                     * { box-sizing: border-box; }
                     html, body {
                         margin: 0;
                         padding: 0;
                         background: $bg;
                         color: $text;
-                        font-family: $fontFamily;
+                        font-family: $fontFamily !important;
                         -webkit-font-smoothing: antialiased;
+                    }
+                    .content, .content * {
+                        font-family: $fontFamily !important;
                     }
                     body {
                         padding: 20px 18px 64px 18px;
@@ -50,7 +63,7 @@ object ArticleHtmlBuilder {
                     }
                     .section {
                         font-size: 12px;
-                        font-weight: 600;
+                        font-weight: 700;
                         color: $accent;
                         margin: 0 0 6px 0;
                         letter-spacing: 0.2px;

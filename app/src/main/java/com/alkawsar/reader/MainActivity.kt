@@ -331,7 +331,7 @@ class MainActivity : AppCompatActivity() {
                 layoutManager = LinearLayoutManager(this@MainActivity, LinearLayoutManager.HORIZONTAL, false)
                 setPadding(dp(10), 0, dp(10), 0)
                 clipToPadding = false
-                adapter = IssueAdapter(data.recentIssues, horizontal = true, accentColor = c.accent) { issue ->
+                adapter = IssueAdapter(data.recentIssues, horizontal = true, accentColor = c.accent, titleFont = hindBold) { issue ->
                     openIssue(issue)
                 }
             }
@@ -378,7 +378,7 @@ class MainActivity : AppCompatActivity() {
             setBackgroundColor(c.canvas)
             setPadding(dp(8), dp(8), dp(8), dp(16))
             clipToPadding = false
-            adapter = IssueAdapter(issues, horizontal = false, accentColor = c.accent) { issue ->
+            adapter = IssueAdapter(issues, horizontal = false, accentColor = c.accent, titleFont = hindBold) { issue ->
                 openIssue(issue)
             }
         }
@@ -706,18 +706,21 @@ class MainActivity : AppCompatActivity() {
         private val items: List<IssueItem>,
         private val horizontal: Boolean,
         private val accentColor: Int,
+        private val titleFont: Typeface?,
         private val onClick: (IssueItem) -> Unit
     ) : RecyclerView.Adapter<IssueAdapter.VH>() {
 
         class VH(v: View) : RecyclerView.ViewHolder(v) {
+            val container: View = v.findViewById(R.id.cardIssueContainer)
             val cover: ImageView = v.findViewById(R.id.ivIssueCover)
+            val fallback: View = v.findViewById(R.id.layoutIssueFallback)
             val title: TextView = v.findViewById(R.id.tvIssueTitle)
         }
 
         override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): VH {
             val v = LayoutInflater.from(parent.context).inflate(R.layout.item_issue_card, parent, false)
             if (horizontal) {
-                val w = (128 * parent.context.resources.displayMetrics.density).toInt()
+                val w = (132 * parent.context.resources.displayMetrics.density).toInt()
                 v.layoutParams = ViewGroup.LayoutParams(w, ViewGroup.LayoutParams.WRAP_CONTENT)
             }
             return VH(v)
@@ -725,16 +728,26 @@ class MainActivity : AppCompatActivity() {
 
         override fun onBindViewHolder(holder: VH, position: Int) {
             val item = items[position]
+            holder.container.setBackgroundColor(accentColor)
             holder.title.text = item.title
-            holder.title.setTextColor(accentColor)
+            if (titleFont != null) holder.title.typeface = titleFont
+            holder.title.setTextColor(Color.parseColor("#FAF7F0"))
+
             if (!item.coverUrl.isNullOrBlank()) {
+                holder.cover.visibility = View.VISIBLE
+                holder.fallback.visibility = View.GONE
                 holder.cover.load(item.coverUrl) {
                     crossfade(true)
-                    placeholder(R.drawable.ic_launcher_foreground)
-                    error(R.drawable.ic_launcher_foreground)
+                    listener(
+                        onError = { _, _ ->
+                            holder.cover.visibility = View.GONE
+                            holder.fallback.visibility = View.VISIBLE
+                        }
+                    )
                 }
             } else {
-                holder.cover.setImageResource(R.drawable.ic_launcher_foreground)
+                holder.cover.visibility = View.GONE
+                holder.fallback.visibility = View.VISIBLE
             }
             holder.itemView.setOnClickListener { onClick(item) }
         }
