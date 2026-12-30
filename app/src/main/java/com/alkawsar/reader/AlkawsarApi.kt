@@ -16,6 +16,9 @@ object AlkawsarApi {
     private const val USER_AGENT =
         "Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Mobile Safari/537.36"
 
+    private val articleCache = HashMap<String, ArticleData>(24)
+    private val issueArticlesCache = HashMap<String, List<ArticleItem>>(16)
+
     private fun fetchDoc(url: String): Document {
         return Jsoup.connect(url)
             .userAgent(USER_AGENT)
@@ -123,6 +126,7 @@ object AlkawsarApi {
     }
 
     suspend fun fetchIssueArticles(issueUrl: String): List<ArticleItem> = withContext(Dispatchers.IO) {
+        issueArticlesCache[issueUrl]?.let { return@withContext it }
         val doc = fetchDoc(issueUrl)
         val seen = mutableSetOf<String>()
         val list = mutableListOf<ArticleItem>()
@@ -136,10 +140,12 @@ object AlkawsarApi {
             val excerpt = clean(container?.selectFirst("p")?.text() ?: "").take(180).takeIf { it.isNotBlank() && it != title }
             list.add(ArticleItem(title = title, url = url, excerpt = excerpt))
         }
+        issueArticlesCache[issueUrl] = list
         list
     }
 
     suspend fun fetchArticle(url: String): ArticleData = withContext(Dispatchers.IO) {
+        articleCache[url]?.let { return@withContext it }
         val doc = fetchDoc(url)
         val title = clean(
             doc.selectFirst(".lx-main h1, .post-title, article h1, h1")?.text()
@@ -159,11 +165,14 @@ object AlkawsarApi {
             if (src != null) img.attr("src", src)
         }
 
-        ArticleData(
+        val data = ArticleData(
             url = url,
             title = title.ifBlank { "Alkawsar" },
             section = section,
             bodyHtml = contentRoot.html()
         )
+        if (articleCache.size >= 30) articleCache.clear()
+        articleCache[url] = data
+        data
     }
 }
