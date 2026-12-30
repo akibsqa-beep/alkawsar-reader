@@ -47,6 +47,7 @@ class MainActivity : AppCompatActivity() {
 
     private var cachedHome: HomeData? = null
     private var cachedIssues: List<IssueItem>? = null
+    private var articleWebView: WebView? = null
 
     private val tabs = mutableListOf<ReaderTab>()
     private var activeTabIndex = -1
@@ -493,13 +494,22 @@ class MainActivity : AppCompatActivity() {
     @SuppressLint("SetJavaScriptEnabled")
     private fun renderArticle(article: ArticleData) {
         val html = ArticleHtmlBuilder.build(article, currentTheme, sansFontEnabled)
-        val webView = WebView(this).apply {
+        val webView = articleWebView ?: WebView(this).apply {
             settings.javaScriptEnabled = false
             settings.cacheMode = WebSettings.LOAD_DEFAULT
-            loadDataWithBaseURL(AlkawsarApi.BASE_ORIGIN, html, "text/html", "UTF-8", null)
+            articleWebView = this
         }
+        (webView.parent as? ViewGroup)?.removeView(webView)
+        webView.scrollTo(0, 0)
+        webView.loadDataWithBaseURL(AlkawsarApi.BASE_ORIGIN, html, "text/html", "UTF-8", null)
         binding.contentContainer.removeAllViews()
         binding.contentContainer.addView(webView)
+    }
+
+    override fun onDestroy() {
+        articleWebView?.destroy()
+        articleWebView = null
+        super.onDestroy()
     }
 
     private fun showStyleDialog() {
