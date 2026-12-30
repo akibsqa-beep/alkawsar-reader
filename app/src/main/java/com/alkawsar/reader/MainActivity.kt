@@ -20,6 +20,7 @@ import android.widget.TextView
 import android.widget.Toast
 import androidx.activity.OnBackPressedCallback
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.content.res.ResourcesCompat
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
@@ -50,8 +51,18 @@ class MainActivity : AppCompatActivity() {
     private val tabs = mutableListOf<ReaderTab>()
     private var activeTabIndex = -1
     private var currentScreen = Screen.HOME
+    private val backStack = ArrayDeque<NavEntry>()
+    private var hindRegular: Typeface? = null
+    private var hindBold: Typeface? = null
 
     enum class Screen { HOME, ISSUES, READER }
+
+    private sealed class NavEntry {
+        data object Home : NavEntry()
+        data object Issues : NavEntry()
+        data class IssueDetail(val issue: IssueItem) : NavEntry()
+        data class Article(val url: String, val title: String) : NavEntry()
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -59,6 +70,8 @@ class MainActivity : AppCompatActivity() {
         setContentView(binding.root)
 
         bookmarkStore = BookmarkStore(this)
+        hindRegular = ResourcesCompat.getFont(this, R.font.hind_siliguri_regular)
+        hindBold = ResourcesCompat.getFont(this, R.font.hind_siliguri_bold)
         val prefs = getSharedPreferences(PREFS_NAME, MODE_PRIVATE)
         currentTheme = prefs.getString(KEY_THEME, ArticleHtmlBuilder.THEME_PAPER)
             ?: ArticleHtmlBuilder.THEME_PAPER
@@ -92,12 +105,22 @@ class MainActivity : AppCompatActivity() {
                     setFullscreen(false)
                     return
                 }
-                if (currentScreen != Screen.HOME) {
-                    showHome()
-                } else {
-                    isEnabled = false
-                    onBackPressedDispatcher.onBackPressed()
+                if (backStack.size > 1) {
+                    backStack.removeLast()
+                    when (val prev = backStack.last()) {
+                        is NavEntry.Home -> showHome(pushBack = false)
+                        is NavEntry.Issues -> showAllIssues(pushBack = false)
+                        is NavEntry.IssueDetail -> openIssue(prev.issue, pushBack = false)
+                        is NavEntry.Article -> openArticle(prev.url, prev.title, pushBack = false)
+                    }
+                    return
                 }
+                if (currentScreen != Screen.HOME) {
+                    backStack.clear()
+                    showHome(pushBack = true)
+                    return
+                }
+                finish()
             }
         })
     }
@@ -178,7 +201,11 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
-    private fun showHome() {
+    private fun showHome(pushBack: Boolean = true) {
+        if (pushBack && (backStack.isEmpty() || backStack.last() !is NavEntry.Home)) {
+            backStack.clear()
+            backStack.addLast(NavEntry.Home)
+        }
         currentScreen = Screen.HOME
         binding.tvHeaderTitle.text = getString(R.string.app_name)
         updateNavTint()
@@ -230,19 +257,20 @@ class MainActivity : AppCompatActivity() {
             banner.addView(TextView(this).apply {
                 text = data.issueDate
                 textSize = 12f
+                typeface = hindRegular
                 setTextColor(Color.parseColor("#D8BC83"))
             })
         }
         banner.addView(TextView(this).apply {
             text = data.issueVolume
             textSize = 22f
-            typeface = Typeface.DEFAULT_BOLD
+            typeface = hindBold ?: Typeface.DEFAULT_BOLD
             setTextColor(Color.parseColor("#FAF7F0"))
             setPadding(0, dp(4), 0, 0)
         })
         container.addView(banner)
 
-        // Articles list with prominent accent-green titles
+        // Articles list with prominent accent-green titles & Hind Siliguri font
         for (item in data.articles) {
             val card = LayoutInflater.from(this).inflate(R.layout.item_article, container, false)
             card.setBackgroundColor(c.surface)
@@ -253,13 +281,16 @@ class MainActivity : AppCompatActivity() {
             if (!item.section.isNullOrBlank()) {
                 tvSection.visibility = View.VISIBLE
                 tvSection.text = item.section
+                tvSection.typeface = hindRegular
                 tvSection.setTextColor(c.muted)
             }
             tvTitle.text = item.title
+            tvTitle.typeface = hindBold ?: Typeface.DEFAULT_BOLD
             tvTitle.setTextColor(c.accent)
             if (!item.excerpt.isNullOrBlank()) {
                 tvExcerpt.visibility = View.VISIBLE
                 tvExcerpt.text = item.excerpt
+                tvExcerpt.typeface = hindRegular
                 tvExcerpt.setTextColor(c.muted)
             }
             card.findViewById<ImageButton>(R.id.btnCardBookmark).setOnClickListener {
@@ -312,7 +343,10 @@ class MainActivity : AppCompatActivity() {
         binding.contentContainer.addView(scroll)
     }
 
-    private fun showAllIssues() {
+    private fun showAllIssues(pushBack: Boolean = true) {
+        if (pushBack && (backStack.isEmpty() || backStack.last() !is NavEntry.Issues)) {
+            backStack.addLast(NavEntry.Issues)
+        }
         currentScreen = Screen.ISSUES
         binding.tvHeaderTitle.text = "সকল সংখ্যা"
         updateNavTint()
@@ -352,7 +386,13 @@ class MainActivity : AppCompatActivity() {
         binding.contentContainer.addView(recycler)
     }
 
-    private fun openIssue(issue: IssueItem) {
+    private fun openIssue(issue: IssueItem, pushBack: Boolean = true) {
+        if (pushBack) {
+            val last = backStack.lastOrNull()
+            if (last !is NavEntry.IssueDetail || last.issue.url != issue.url) {
+                backStack.addLast(NavEntry.IssueDetail(issue))
+            }
+        }
         currentScreen = Screen.READER
         binding.tvHeaderTitle.text = issue.title
         updateNavTint()
@@ -400,7 +440,13 @@ class MainActivity : AppCompatActivity() {
     }
 
     @SuppressLint("SetJavaScriptEnabled")
-    private fun openArticle(url: String, title: String, newTab: Boolean = false) {
+    private fun openArticle(url: String, title: String, newTab: Boolean = false, pushBack: Boolean = true) {
+        if (pushBack) {
+            val last = backStack.lastOrNull()
+            if (last !is NavEntry.Article || last.url != url) {
+                backStack.addLast(NavEntry.Article(url, title))
+            }
+        }
         currentScreen = Screen.READER
         binding.tvHeaderTitle.text = title
         updateNavTint()

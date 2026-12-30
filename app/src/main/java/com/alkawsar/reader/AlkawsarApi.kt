@@ -82,28 +82,45 @@ object AlkawsarApi {
             articles.add(ArticleItem(title = title, url = url, excerpt = excerpt, section = section))
         }
 
-        // Recent Issues with cover thumbnails
-        val seenIssues = mutableSetOf<String>()
-        val recentIssues = mutableListOf<IssueItem>()
-
-        doc.select("a[href*='/bn/issues/']").forEach { a ->
-            val url = normalizeUrl(a.attr("href")) ?: return@forEach
-            if (url == ISSUES_URL || !seenIssues.add(url)) return@forEach
-            val coverUrl = findImageUrl(a)
-            val title = clean(
-                a.attr("title").ifBlank { a.selectFirst("img")?.attr("alt") ?: a.text() }
-            )
-            if (title.isBlank() || title == "আরও") return@forEach
-            if (coverUrl == null && recentIssues.isNotEmpty()) return@forEach
-            recentIssues.add(IssueItem(title = title, url = url, coverUrl = coverUrl))
+        // Recent Issues: pull dynamically from /bn/issues/ and sort newest-first (year, month)
+        val recentIssues = try {
+            fetchAllIssues().take(8)
+        } catch (_: Exception) {
+            emptyList()
         }
 
         HomeData(
             issueVolume = issueVolume,
             issueDate = issueDate,
             articles = articles.take(30),
-            recentIssues = recentIssues.take(12)
+            recentIssues = recentIssues
         )
+    }
+
+    private fun issueSortKey(issue: IssueItem): Int {
+        val urlMatch = Regex("(\\d{4})/(\\d{1,2})").find(issue.url)
+        if (urlMatch != null) {
+            val y = urlMatch.groupValues[1].toIntOrNull() ?: 0
+            val m = urlMatch.groupValues[2].toIntOrNull() ?: 0
+            return y * 100 + m
+        }
+        val yearMatch = Regex("(\\d{4})").find(issue.url)?.groupValues?.getOrNull(1)?.toIntOrNull() ?: 0
+        val bnMonth = when {
+            issue.title.contains("ডিসেম্বর") -> 12
+            issue.title.contains("নভেম্বর") -> 11
+            issue.title.contains("অক্টোবর") -> 10
+            issue.title.contains("সেপ্টেম্বর") -> 9
+            issue.title.contains("আগস্ট") -> 8
+            issue.title.contains("জুলাই") -> 7
+            issue.title.contains("জুন") -> 6
+            issue.title.contains("মে") -> 5
+            issue.title.contains("এপ্রিল") -> 4
+            issue.title.contains("মার্চ") -> 3
+            issue.title.contains("ফেব্রুয়ারি") || issue.title.contains("ফেব্রুয়ারি") -> 2
+            issue.title.contains("জানুয়ারি") || issue.title.contains("জানুয়ারি") -> 1
+            else -> 0
+        }
+        return yearMatch * 100 + bnMonth
     }
 
     suspend fun fetchAllIssues(): List<IssueItem> = withContext(Dispatchers.IO) {
@@ -122,7 +139,7 @@ object AlkawsarApi {
             val year = Regex("(\\d{4})").find(url)?.groupValues?.getOrNull(1)
             list.add(IssueItem(title = title, url = url, coverUrl = coverUrl, year = year))
         }
-        list
+        list.sortedByDescending { issueSortKey(it) }
     }
 
     suspend fun fetchIssueArticles(issueUrl: String): List<ArticleItem> = withContext(Dispatchers.IO) {
